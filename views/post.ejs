@@ -1,0 +1,25 @@
+<%- include('partials/head') %>
+<% const d = post.data; %>
+<section class="page-head bg-sky-soft">
+  <div class="wrap" style="max-width:900px">
+    <nav class="crumbs" aria-label="Fil d’Ariane"><a href="/<%= lang %>"><%= tr(nav.home) %></a><span aria-hidden="true">/</span><a href="/<%= lang %>/actualites"><%= tr(nav.blog) %></a></nav>
+    <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><span class="pill pill--yellow"><%= catLabel(post.category) %></span><span><%= ui.publishedOn %> <%= date(post.published_at) %></span></div>
+    <h1 class="h-lg"><%= tr(d.title) %></h1>
+    <% if (tr(d.excerpt)) { %><p class="lead" style="max-width:none"><%= tr(d.excerpt) %></p><% } %>
+  </div>
+</section>
+<article class="section">
+  <div class="wrap">
+    <div class="article">
+      <% if (post.cover) { %><div class="cover"><img src="<%= post.cover %>" alt=""></div><% } %>
+      <% if (d.video && d.video.url) { %><div style="margin-bottom:32px"><%- videoEmbed(d.video.url, tr(d.title)) %></div><% } %>
+      <div class="prose"><%- tr(d.body) %></div>
+      <% if (d.gallery && d.gallery.length) { %><div class="gallery" style="margin-top:36px"><% d.gallery.forEach(g => { if (g.image && g.image.src) { %><img src="<%= g.image.src %>" alt="<%= tr(g.image.alt) %>" loading="lazy"><% } }) %></div><% } %>
+      <p style="margin-top:40px"><a class="link-arrow" href="/<%= lang %>/actualites"><span class="arrow">←</span> <%= ui.backToBlog %></a></p>
+    </div>
+  </div>
+</article>
+<% if (related.length) { %>
+<section class="section bg-white"><div class="wrap"><h2 class="h-md" style="margin-bottom:28px"><%= ui.allPosts %></h2><div class="grid grid-3"><% related.forEach(p => { %><%- include('partials/components', { c: 'post', p }) %><% }) %></div></div></section>
+<% } %>
+<%- include('partials/foot') %>

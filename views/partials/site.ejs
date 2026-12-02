@@ -1,0 +1,13 @@
+<article class="site">
+  <div class="site-info">
+    <h2><span class="dot dot--<%= site.color %>" style="width:20px;height:20px" aria-hidden="true"></span><%= tr(site.name) %></h2>
+    <% if (site.image && site.image.src) { %><img class="site-photo" src="<%= site.image.src %>" alt="<%= tr(site.image.alt) %>" loading="lazy"><% } %>
+    <dl>
+      <dt><%= ui.address %></dt><dd><%= tr(site.address) %></dd>
+      <% if (tr(site.phones)) { %><dt><%= ui.phone %></dt><dd><% tr(site.phones).split('·').forEach((ph, i) => { const n = ph.replace(/[^0-9+]/g, ''); %><%- i ? ' · ' : '' %><a href="tel:<%= n %>" dir="ltr"><%= ph.trim() %></a><% }) %></dd><% } %>
+      <% if (tr(site.email)) { %><dt><%= ui.email %></dt><dd><a href="mailto:<%= tr(site.email) %>"><%= tr(site.email) %></a></dd><% } %>
+    </dl>
+    <a class="btn btn--navy" style="align-self:flex-start" href="<%= mapLink(tr(site.map_query) || tr(site.address)) %>" target="_blank" rel="noopener"><%= ui.directions %> <span class="arrow">↗</span></a>
+  </div>
+  <div class="site-map"><iframe src="<%= mapEmbed(tr(site.map_query) || tr(site.address)) %>" title="<%= ui.viewMap %> : <%= tr(site.name) %>" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe></div>
+</article>

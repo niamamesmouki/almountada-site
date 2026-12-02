@@ -1,0 +1,41 @@
+<%- include('_top', { title: 'Pré-inscriptions' }) %>
+<% const exportQs = new URLSearchParams(Object.fromEntries(Object.entries(q).filter(([k, v]) => k !== 'page' && v))).toString(); const back = exportQs + (pageNum > 1 ? '&page=' + pageNum : ''); const stLabel = v => (STATUSES.find(s => s[0] === v) || [, v])[1]; %>
+<header class="page-top"><h1>Pré-inscriptions <small class="muted">(<%= total %>)</small></h1>
+  <a class="btn btn-primary" href="/admin/registrations/export.xlsx<%= exportQs ? '?' + exportQs : '' %>">⬇ Télécharger en Excel</a></header>
+<form method="get" class="panel filters">
+  <label>Recherche<input type="search" name="q" value="<%= q.q || '' %>" placeholder="Nom, e-mail, téléphone"></label>
+  <label>Établissement<select name="site"><option value="">Tous</option><% ['Maternelle & Primaire', 'Collège', 'Lycée'].forEach((s, i) => { %><option value="<%= i %>" <%= q.site === String(i) ? 'selected' : '' %>><%= s %></option><% }) %></select></label>
+  <label>Niveau<select name="level"><option value="">Tous</option><% LEVELS.forEach(g => { %><optgroup label="<%= g.group.fr %>"><% g.items.forEach(it => { %><option value="<%= it[0] %>" <%= q.level === it[0] ? 'selected' : '' %>><%= it[1] %></option><% }) %></optgroup><% }) %></select></label>
+  <label>Statut<select name="status"><option value="">Tous</option><% STATUSES.forEach(([v, l]) => { %><option value="<%= v %>" <%= q.status === v ? 'selected' : '' %>><%= l %></option><% }) %></select></label>
+  <label>Du<input type="date" name="from" value="<%= q.from || '' %>"></label>
+  <label>Au<input type="date" name="to" value="<%= q.to || '' %>"></label>
+  <span class="filter-btns"><button class="btn btn-ghost" type="submit">Filtrer</button><a class="btn-link" href="/admin/registrations">Réinitialiser</a></span>
+</form>
+<% if (!rows.length) { %><div class="panel"><p class="muted">Aucune demande ne correspond.</p></div><% } else { %>
+<div class="panel table-wrap"><table class="table regs">
+  <thead><tr><th>N°</th><th>Date</th><th>Parent</th><th>Contact</th><th>Enfant</th><th>Message</th><th>Suivi</th></tr></thead>
+  <tbody>
+  <% rows.forEach(r => { %>
+  <tr>
+    <td><%= r.id %></td>
+    <td class="nowrap"><%= r.created_at.slice(0, 10).split('-').reverse().join('/') %><br><small class="muted"><%= r.created_at.slice(11, 16) %> UTC · <%= r.lang.toUpperCase() %></small></td>
+    <td><strong><%= r.full_name %></strong></td>
+    <td><a href="mailto:<%= r.email %>"><%= r.email %></a><br><a href="tel:<%= r.phone.replace(/[^0-9+]/g, '') %>" class="nowrap"><%= r.phone %></a></td>
+    <td><%= r.child_age %> ans<br><strong><%= levelLabel(r.level) %></strong><br><small class="muted"><%= siteName(r.level) %></small></td>
+    <td class="msg"><%= r.message || '—' %></td>
+    <td>
+      <form method="post" action="/admin/registrations/<%= r.id %>" class="reg-form">
+        <input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="back" value="<%= back %>">
+        <select name="status" class="pill-select pill--<%= r.status %>"><% STATUSES.forEach(([v, l]) => { %><option value="<%= v %>" <%= r.status === v ? 'selected' : '' %>><%= l %></option><% }) %></select>
+        <textarea name="note" rows="2" placeholder="Note interne"><%= r.note || '' %></textarea>
+        <button class="btn btn-ghost btn-sm" type="submit">Mettre à jour</button>
+      </form>
+      <form method="post" action="/admin/registrations/<%= r.id %>/delete" data-confirm="Supprimer cette demande ?"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn-link danger" type="submit">Supprimer</button></form>
+    </td>
+  </tr>
+  <% }) %>
+  </tbody>
+</table></div>
+<% if (pages > 1) { %><nav class="pager"><% for (let i = 1; i <= pages; i++) { %><a href="?<%= exportQs %>&page=<%= i %>" class="<%= i === pageNum ? 'active' : '' %>"><%= i %></a><% } %></nav><% } %>
+<% } %>
+<%- include('_bottom') %>

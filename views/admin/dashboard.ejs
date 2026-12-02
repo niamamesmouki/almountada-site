@@ -1,0 +1,28 @@
+<%- include('_top', { title: 'Tableau de bord' }) %>
+<header class="page-top"><h1>Tableau de bord</h1><a class="btn btn-ghost" href="/fr" target="_blank" rel="noopener">Voir le site ↗</a></header>
+<div class="stats">
+  <a class="stat" href="/admin/registrations"><strong><%= stats.regs %></strong><span>Pré-inscriptions reçues</span><% if (newRegs) { %><em><%= newRegs %> nouvelle(s)</em><% } %></a>
+  <a class="stat" href="/admin/posts"><strong><%= stats.posts %></strong><span>Articles publiés</span></a>
+  <a class="stat" href="/admin/events"><strong><%= stats.events %></strong><span>Événements à venir</span></a>
+  <a class="stat" href="/admin/media"><strong><%= stats.media %></strong><span>Fichiers dans la médiathèque</span></a>
+</div>
+<div class="cols">
+  <section class="panel">
+    <div class="panel-head"><h2>Dernières pré-inscriptions</h2><a href="/admin/registrations">Tout voir</a></div>
+    <% if (!latest.length) { %><p class="muted">Aucune demande pour le moment.</p><% } else { %>
+    <table class="table"><thead><tr><th>Date</th><th>Parent</th><th>Niveau</th><th>Statut</th></tr></thead><tbody>
+    <% latest.forEach(r => { %><tr><td><%= r.created_at.slice(0, 10).split('-').reverse().join('/') %></td><td><%= r.full_name %></td><td><%= levelLabel(r.level) %></td><td><span class="pill pill--<%= r.status %>"><%= r.status %></span></td></tr><% }) %>
+    </tbody></table><% } %>
+  </section>
+  <section class="panel">
+    <div class="panel-head"><h2>Actions rapides</h2></div>
+    <div class="quick">
+      <a class="btn btn-primary" href="/admin/posts/new">+ Nouvel article</a>
+      <a class="btn btn-primary" href="/admin/events/new">+ Nouvel événement</a>
+      <a class="btn btn-ghost" href="/admin/pages/home">Modifier la page d’accueil</a>
+      <a class="btn btn-ghost" href="/admin/settings">Adresses, téléphones, réseaux sociaux</a>
+      <a class="btn btn-ghost" href="/admin/registrations/export.xlsx">Télécharger les pré-inscriptions (Excel)</a>
+    </div>
+  </section>
+</div>
+<%- include('_bottom') %>

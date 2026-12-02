@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow">
+<title>Connexion · Back-office Al Mountada</title>
+<link rel="icon" href="/img/favicon/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/css/admin.css">
+</head>
+<body class="login-body">
+<main class="login-card">
+  <img src="/img/logo/logo-principal.png" alt="Groupe Scolaire Al Mountada" width="150" height="163">
+  <h1>Back-office</h1>
+  <% if (error) { %><div class="flash flash--err" role="alert"><%= error %></div><% } %>
+  <form method="post" action="/admin/login">
+    <input type="hidden" name="_csrf" value="<%= csrf %>">
+    <label>E-mail<input type="email" name="email" value="<%= email %>" required autocomplete="username" autofocus></label>
+    <label>Mot de passe<input type="password" name="password" required autocomplete="current-password"></label>
+    <button class="btn btn-primary btn-block" type="submit">Se connecter</button>
+  </form>
+  <a class="muted" href="/fr">← Retour au site</a>
+</main>
+</body>
+</html>

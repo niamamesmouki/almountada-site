@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="<%= lang %>" dir="<%= dir %>">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title><%= seo.title %></title>
+<% if (seo.description) { %><meta name="description" content="<%= seo.description %>"><% } %>
+<link rel="canonical" href="<%= base %>/<%= lang %><%= rest %>">
+<link rel="alternate" hreflang="fr" href="<%= base %>/fr<%= rest %>">
+<link rel="alternate" hreflang="ar" href="<%= base %>/ar<%= rest %>">
+<link rel="alternate" hreflang="x-default" href="<%= base %>/fr<%= rest %>">
+<meta property="og:type" content="<%= seo.type %>">
+<meta property="og:site_name" content="<%= tr(settings.site_name) %>">
+<meta property="og:title" content="<%= seo.title %>">
+<% if (seo.description) { %><meta property="og:description" content="<%= seo.description %>"><% } %>
+<meta property="og:url" content="<%= base %>/<%= lang %><%= rest %>">
+<meta property="og:image" content="<%= /^https?:/.test(seo.image) ? seo.image : base + seo.image %>">
+<meta property="og:locale" content="<%= lang === 'ar' ? 'ar_MA' : 'fr_MA' %>">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0E2A47">
+<link rel="icon" href="/img/favicon/favicon.ico" sizes="48x48">
+<link rel="icon" href="/img/favicon/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/img/favicon/apple-touch-icon.png">
+<link rel="preload" href="/fonts/baloo-bhaijaan-2-<%= lang === 'ar' ? 'arabic' : 'latin' %>-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/css/site.css">
+<script type="application/ld+json"><%- JSON.stringify({ '@context': 'https://schema.org', '@type': 'School', name: tr(settings.site_name), url: base + '/' + lang, logo: base + '/img/logo/logo-principal.png', foundingDate: '2004', address: (settings.sites || []).map(s => ({ '@type': 'PostalAddress', streetAddress: tr(s.address), addressLocality: 'Casablanca', addressCountry: 'MA' })), telephone: settings.sites && settings.sites[0] ? tr(settings.sites[0].phones).split('·')[0].trim() : undefined }).replace(/</g, '\\u003c') %></script>
+</head>
+<body>
+<a class="skip" href="#contenu"><%= ui.skip %></a>
+<div class="topbar">
+  <div class="wrap">
+    <span><% const s0 = settings.sites && settings.sites[0]; if (s0) { %><a href="tel:<%= tr(s0.phones).split('·')[0].replace(/\s/g, '') %>" dir="ltr"><%= tr(s0.phones).split('·')[0].trim() %></a><% } %></span>
+    <nav class="lang" aria-label="Langue">
+      <% if (lang === 'fr') { %><span lang="fr">FR</span><a href="/ar<%= rest %>" lang="ar" hreflang="ar">العربية</a><% } else { %><a href="/fr<%= rest %>" lang="fr" hreflang="fr">FR</a><span lang="ar">العربية</span><% } %>
+    </nav>
+  </div>
+</div>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="/<%= lang %>"><img src="/img/logo/logo-horizontal-<%= lang %>.png" alt="<%= tr(settings.site_name) %>" width="149" height="58"></a>
+    <button class="burger" type="button" aria-controls="nav" aria-expanded="false" aria-label="<%= ui.menu %>"><span></span></button>
+    <nav class="nav" id="nav" aria-label="<%= ui.menu %>">
+      <ul>
+        <li><a href="/<%= lang %>" <%- current === '' ? 'aria-current="page"' : '' %>><%= tr(nav.home) %></a></li>
+        <li><a href="/<%= lang %>/a-propos" <%- current === '/a-propos' ? 'aria-current="page"' : '' %>><%= tr(nav.about) %></a></li>
+        <li class="has-sub">
+          <button class="navlink" type="button" aria-expanded="false"><%= ui.cycles %> ▾</button>
+          <ul class="sub">
+            <% nav.cycles.forEach(c => { %><li><a href="<%= href(c.link) %>" <%- current === c.link ? 'aria-current="page"' : '' %>><span class="dot dot--<%= c.color %>" aria-hidden="true"></span><%= tr(c.label) %></a></li><% }) %>
+          </ul>
+        </li>
+        <li><a href="/<%= lang %>/actualites" <%- current.startsWith('/actualites') ? 'aria-current="page"' : '' %>><%= tr(nav.blog) %></a></li>
+        <li><a href="/<%= lang %>/agenda" <%- current.startsWith('/agenda') ? 'aria-current="page"' : '' %>><%= tr(nav.agenda) %></a></li>
+        <% nav.custom.forEach(p => { %><li><a href="/<%= lang %>/p/<%= p.slug %>" <%- current === '/p/' + p.slug ? 'aria-current="page"' : '' %>><%= tr(p.title) %></a></li><% }) %>
+        <li><a href="/<%= lang %>/contact" <%- current === '/contact' ? 'aria-current="page"' : '' %>><%= tr(nav.contact) %></a></li>
+      </ul>
+      <a class="btn btn--orange nav-cta" href="/<%= lang %>/pre-inscription"><%= tr(settings.cta_label) %></a>
+    </nav>
+  </div>
+</header>
+<main id="contenu">

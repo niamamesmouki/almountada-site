@@ -1,0 +1,53 @@
+<%- include('_top', { title: item ? 'Modifier' : 'Nouveau' }) %>
+<% const d = (item && item.data) || {}; const pub = kind === 'posts' ? 'actualites' : kind === 'events' ? 'agenda' : 'p'; const today = new Date().toISOString().slice(0, 10); %>
+<form method="post" action="/admin/<%= kind %>/<%= item ? item.id : 'new' %>" enctype="multipart/form-data" class="editor">
+  <input type="hidden" name="_csrf" value="<%= csrf %>">
+  <header class="page-top sticky">
+    <div><a class="muted" href="/admin/<%= kind %>">← <%= K.label %></a><h1><%= item ? ((d.title && (d.title.fr || d.title.ar)) || 'Modifier') : 'Nouvel élément' %></h1></div>
+    <div class="actions">
+      <% if (item && item.status === 'published') { %><a class="btn btn-ghost" href="/fr/<%= pub %>/<%= item.slug %>" target="_blank" rel="noopener">Voir FR ↗</a><a class="btn btn-ghost" href="/ar/<%= pub %>/<%= item.slug %>" target="_blank" rel="noopener">Voir AR ↗</a><% } %>
+      <button class="btn btn-primary" type="submit">Enregistrer</button>
+    </div>
+  </header>
+  <div class="cols cols--edit">
+    <div>
+      <section class="panel">
+        <% fields.filter(f => !f.key.startsWith('seo_')).forEach(f => { %><%- include('_field', { f, name: 'f[' + f.key + ']', value: d[f.key] }) %><% }) %>
+      </section>
+      <section class="panel">
+        <h2>Référencement (SEO)</h2>
+        <p class="hint">Laissez vide pour utiliser automatiquement le titre et le résumé.</p>
+        <% fields.filter(f => f.key.startsWith('seo_')).forEach(f => { %><%- include('_field', { f, name: 'f[' + f.key + ']', value: d[f.key] }) %><% }) %>
+      </section>
+    </div>
+    <aside>
+      <section class="panel">
+        <h2>Publication</h2>
+        <label><span class="fld-label">Statut</span><select name="status"><option value="draft" <%= !item || item.status !== 'published' ? 'selected' : '' %>>Brouillon (non visible)</option><option value="published" <%= item && item.status === 'published' ? 'selected' : '' %>>Publié</option></select></label>
+        <% if (kind === 'posts') { %><label><span class="fld-label">Date de publication</span><input type="date" name="published_at" value="<%= item ? item.published_at : today %>"></label><% } %>
+        <% if (kind === 'events') { %>
+          <label><span class="fld-label">Date de début *</span><input type="date" name="start_date" required value="<%= item ? item.start_date : '' %>"></label>
+          <label><span class="fld-label">Date de fin (facultatif)</span><input type="date" name="end_date" value="<%= item && item.end_date ? item.end_date : '' %>"></label>
+          <label><span class="fld-label">Heure (facultatif)</span><input type="time" name="start_time" value="<%= item && item.start_time ? item.start_time : '' %>"></label>
+        <% } %>
+        <% if (kind !== 'custom') { %><label><span class="fld-label">Catégorie / cycle</span><select name="category"><% categories.forEach(c => { %><option value="<%= c.value %>" <%= item && item.category === c.value ? 'selected' : '' %>><%= c.label.fr %></option><% }) %></select></label><% } %>
+        <% if (kind === 'custom') { %>
+          <label class="switch"><input type="checkbox" name="in_menu" <%= item && item.in_menu ? 'checked' : '' %>> Afficher dans le menu principal</label>
+          <label><span class="fld-label">Ordre dans le menu</span><input type="number" min="0" max="50" name="menu_order" value="<%= item ? item.menu_order : 0 %>"></label>
+        <% } %>
+        <label><span class="fld-label">Adresse (slug)</span><input type="text" name="slug" value="<%= item ? item.slug : '' %>" placeholder="généré depuis le titre"></label>
+        <small class="hint">/fr/<%= pub %>/<strong><%= item ? item.slug : '…' %></strong></small>
+      </section>
+      <section class="panel">
+        <%- include('_field', { f: cover[0], name: 'f[cover]', value: { src: item ? item.cover : '' } }) %>
+      </section>
+      <button class="btn btn-primary btn-block" type="submit">Enregistrer</button>
+    </aside>
+  </div>
+</form>
+<% if (item) { %>
+<form method="post" action="/admin/<%= kind %>/<%= item.id %>/delete" class="danger-zone" data-confirm="Supprimer définitivement cet élément ?">
+  <input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn btn-danger" type="submit">Supprimer</button>
+</form>
+<% } %>
+<%- include('_bottom') %>

@@ -1,0 +1,27 @@
+<%- include('partials/head') %>
+<% const d = ev.data; %>
+<section class="page-head bg-yellow">
+  <%- include('partials/components', { c: 'arches', c1: '#FFF8EC', c2: '#F5892A' }) %>
+  <div class="wrap" style="max-width:900px">
+    <nav class="crumbs" aria-label="Fil d’Ariane"><a href="/<%= lang %>"><%= tr(nav.home) %></a><span aria-hidden="true">/</span><a href="/<%= lang %>/agenda"><%= tr(nav.agenda) %></a></nav>
+    <span class="kicker" style="align-self:flex-start"><%= isPast ? ui.past : ui.upcoming %> · <%= catLabel(ev.category) %></span>
+    <h1 class="h-lg"><%= tr(d.title) %></h1>
+    <% if (tr(d.summary)) { %><p class="lead" style="max-width:none"><%= tr(d.summary) %></p><% } %>
+  </div>
+</section>
+<article class="section">
+  <div class="wrap">
+    <div class="article">
+      <div class="event-facts">
+        <div><b><%= ui.date %></b><%= date(ev.start_date) %><%= ev.end_date && ev.end_date !== ev.start_date ? ' – ' + date(ev.end_date) : '' %></div>
+        <% if (ev.start_time) { %><div><b><%= ui.time %></b><span dir="ltr"><%= ev.start_time %></span></div><% } %>
+        <% if (tr(d.location)) { %><div><b><%= ui.place %></b><%= tr(d.location) %></div><% } %>
+      </div>
+      <% if (ev.cover) { %><div class="cover"><img src="<%= ev.cover %>" alt=""></div><% } %>
+      <% if (d.video && d.video.url) { %><div style="margin-bottom:32px"><%- videoEmbed(d.video.url, tr(d.title)) %></div><% } %>
+      <div class="prose"><%- tr(d.body) %></div>
+      <p style="margin-top:40px"><a class="link-arrow" href="/<%= lang %>/agenda"><span class="arrow">←</span> <%= ui.backToAgenda %></a></p>
+    </div>
+  </div>
+</article>
+<%- include('partials/foot') %>

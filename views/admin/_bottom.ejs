@@ -1,0 +1,10 @@
+  </main>
+</div>
+<% if (locals.media) { %>
+<datalist id="media-images"><% media.filter(m => m.mime.startsWith('image/')).forEach(m => { %><option value="<%= m.path %>"><%= m.original_name %></option><% }) %></datalist>
+<datalist id="media-videos"><% media.filter(m => m.mime.startsWith('video/')).forEach(m => { %><option value="<%= m.path %>"><%= m.original_name %></option><% }) %></datalist>
+<% } %>
+<script src="/vendor/quill/quill.js"></script>
+<script src="/js/admin.js"></script>
+</body>
+</html>

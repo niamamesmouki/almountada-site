@@ -1,0 +1,11 @@
+<%- include('_top', { title: 'Réglages généraux' }) %>
+<form method="post" action="/admin/settings" enctype="multipart/form-data" class="editor">
+  <input type="hidden" name="_csrf" value="<%= csrf %>">
+  <header class="page-top sticky"><h1>Réglages généraux</h1><button class="btn btn-primary" type="submit">Enregistrer</button></header>
+  <p class="lead">Nom, signature, pied de page, adresses des trois établissements (utilisées sur la page Contact, les cartes Google Maps et le pied de page), réseaux sociaux et e-mails de notification.</p>
+  <section class="panel">
+    <% fields.forEach(f => { %><%- include('_field', { f, name: 'f[' + f.key + ']', value: values[f.key] }) %><% }) %>
+  </section>
+  <div class="form-foot"><button class="btn btn-primary" type="submit">Enregistrer les réglages</button></div>
+</form>
+<%- include('_bottom') %>

@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title><%= locals.title ? title + ' · ' : '' %>Back-office Al Mountada</title>
+<link rel="icon" href="/img/favicon/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/vendor/quill/quill.snow.css">
+<link rel="stylesheet" href="/css/admin.css">
+</head>
+<body>
+<div class="layout">
+  <aside class="side">
+    <a class="side-logo" href="/admin"><img src="/img/logo/logo-horizontal-fr-negatif.png" alt="Al Mountada" width="180" height="70"></a>
+    <nav aria-label="Back-office">
+      <% const items = [['/', 'Tableau de bord'], ['/pages', 'Pages du site'], ['/posts', 'Actualités (blog)'], ['/events', 'Agenda'], ['/custom', 'Pages libres'], ['/media', 'Médiathèque'], ['/registrations', 'Pré-inscriptions'], ['/settings', 'Réglages généraux'], ['/account', 'Comptes et mot de passe']]; %>
+      <% items.forEach(([p, l]) => { const active = p === '/' ? path === '/' : path.startsWith(p); %>
+        <a href="/admin<%= p === '/' ? '' : p %>" class="<%= active ? 'active' : '' %>"><%= l %><% if (p === '/registrations' && newRegs) { %> <span class="badge"><%= newRegs %></span><% } %></a>
+      <% }) %>
+    </nav>
+    <div class="side-foot">
+      <a href="/fr" target="_blank" rel="noopener">Voir le site ↗</a>
+      <form method="post" action="/admin/logout"><input type="hidden" name="_csrf" value="<%= csrf %>"><button type="submit" class="btn-link light">Déconnexion</button></form>
+      <small><%= user.email %></small>
+    </div>
+  </aside>
+  <main class="main">
+    <% if (flash) { %><div class="flash flash--<%= flash.type %>" role="status"><%= flash.msg %></div><% } %>

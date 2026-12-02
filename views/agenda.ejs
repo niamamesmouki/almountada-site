@@ -1,0 +1,22 @@
+<%- include('partials/head') %>
+<% sections.forEach(s => { const f = s.fields; %>
+<% if (s.key === 'header') { %>
+<%- include('partials/components', { c: 'pagehead', kicker: tr(f.kicker), title: tr(f.title), text: tr(f.text), crumb: tr(nav.agenda), bg: 'bg-yellow' }) %>
+<section class="section" aria-labelledby="h-up">
+  <div class="wrap">
+    <h2 class="h-lg" id="h-up" style="margin-bottom:28px"><%= ui.upcoming %></h2>
+    <% if (upcoming.length) { %><div class="grid grid-3"><% upcoming.forEach(e => { %><%- include('partials/components', { c: 'ticket', e }) %><% }) %></div>
+    <% } else { %><p class="empty"><%= ui.noEvents %></p><% } %>
+  </div>
+</section>
+<% if (past.length) { %>
+<section class="section bg-white" aria-labelledby="h-past">
+  <div class="wrap">
+    <h2 class="h-lg" id="h-past" style="margin-bottom:28px"><%= ui.past %></h2>
+    <div class="grid grid-3" style="opacity:.85"><% past.forEach(e => { %><%- include('partials/components', { c: 'ticket', e }) %><% }) %></div>
+  </div>
+</section>
+<% } %>
+<% } else if (s.key === 'extra') { %><%- include('partials/components', { c: 'extra', fields: f }) %><% } %>
+<% }) %>
+<%- include('partials/foot') %>

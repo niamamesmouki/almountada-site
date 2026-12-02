@@ -1,0 +1,23 @@
+<%- include('partials/head') %>
+<% sections.forEach(s => { const f = s.fields; %>
+<% if (s.key === 'header') { %>
+<%- include('partials/components', { c: 'pagehead', kicker: tr(f.kicker), title: tr(f.title), text: tr(f.text), crumb: tr(nav.blog) }) %>
+<section class="section">
+  <div class="wrap">
+    <nav class="filters" aria-label="<%= ui.category %>">
+      <a href="/<%= lang %>/actualites" aria-current="<%= cat ? 'false' : 'true' %>"><%= ui.filterAll %></a>
+      <% categories.forEach(k => { %><a href="/<%= lang %>/actualites?cat=<%= k.value %>" aria-current="<%= cat === k.value ? 'true' : 'false' %>"><%= tr(k.label) %></a><% }) %>
+    </nav>
+    <% if (posts.length) { %>
+    <div class="grid grid-3"><% posts.forEach(p => { %><%- include('partials/components', { c: 'post', p }) %><% }) %></div>
+    <% } else { %><p class="empty"><%= ui.noPosts %></p><% } %>
+    <% if (pages > 1) { %>
+    <nav class="pager" aria-label="<%= ui.page %>">
+      <% for (let i = 1; i <= pages; i++) { %><% if (i === pageNum) { %><span aria-current="page"><%= i %></span><% } else { %><a href="/<%= lang %>/actualites?<%= cat ? 'cat=' + cat + '&' : '' %>page=<%= i %>"><%= i %></a><% } %><% } %>
+    </nav>
+    <% } %>
+  </div>
+</section>
+<% } else if (s.key === 'extra') { %><%- include('partials/components', { c: 'extra', fields: f }) %><% } %>
+<% }) %>
+<%- include('partials/foot') %>

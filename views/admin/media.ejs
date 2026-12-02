@@ -1,0 +1,23 @@
+<%- include('_top', { title: 'Médiathèque' }) %>
+<header class="page-top"><h1>Médiathèque</h1></header>
+<form method="post" action="/admin/media" enctype="multipart/form-data" class="panel upload-zone">
+  <input type="hidden" name="_csrf" value="<%= csrf %>">
+  <label><span class="fld-label">Ajouter des fichiers (images JPG/PNG/WebP, vidéos MP4, PDF)</span><input type="file" name="files" multiple accept="image/*,video/mp4,video/webm,application/pdf" required></label>
+  <button class="btn btn-primary" type="submit">Téléverser</button>
+  <p class="hint">Conseil : redimensionnez les photos à 2000 px maximum avant l’envoi pour un site plus rapide. Cliquez sur « Copier le lien » pour réutiliser un fichier dans un champ.</p>
+</form>
+<% if (!media.length) { %><p class="muted">La médiathèque est vide.</p><% } else { %>
+<div class="media-grid">
+<% media.forEach(m => { %>
+  <figure class="media-card">
+    <% if (m.mime.startsWith('image/')) { %><img src="<%= m.path %>" alt="" loading="lazy"><% } else if (m.mime.startsWith('video/')) { %><video src="<%= m.path %>" muted preload="metadata"></video><% } else { %><div class="file-ico">PDF</div><% } %>
+    <figcaption>
+      <span title="<%= m.original_name %>"><%= m.original_name %></span>
+      <small><%= (m.size / 1024 / 1024).toFixed(2) %> Mo</small>
+      <span class="row-actions"><button type="button" class="btn-link copy" data-copy="<%= m.path %>">Copier le lien</button>
+      <form method="post" action="/admin/media/<%= m.id %>/delete" data-confirm="Supprimer ce fichier ?"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn-link danger" type="submit">Supprimer</button></form></span>
+    </figcaption>
+  </figure>
+<% }) %>
+</div><% } %>
+<%- include('_bottom') %>

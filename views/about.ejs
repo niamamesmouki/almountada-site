@@ -1,0 +1,67 @@
+<%- include('partials/head') %>
+<% sections.forEach(s => { const f = s.fields; %>
+<% if (s.key === 'intro') { %>
+<%- include('partials/components', { c: 'pagehead', kicker: tr(f.kicker), title: tr(f.title), text: '', crumb: tr(nav.about) }) %>
+<section class="section">
+  <div class="wrap split">
+    <p class="lead" style="font-size:22px;max-width:none"><%= tr(f.text) %></p>
+    <% if (f.image.src) { %><div class="frame"><img src="<%= f.image.src %>" alt="<%= tr(f.image.alt) %>"></div><% } %>
+  </div>
+</section>
+<% } else if (s.key === 'history') { %>
+<section class="section bg-white" aria-labelledby="h-history">
+  <div class="wrap">
+    <h2 class="h-lg" id="h-history"><%= tr(f.title) %></h2>
+    <p class="lead" style="margin-top:18px;max-width:900px"><%= tr(f.text) %></p>
+    <ol class="timeline"><% f.timeline.forEach(it => { %><li><span class="year"><%= tr(it.year) %></span><h3 style="font-size:22px"><%= tr(it.title) %></h3><p><%= tr(it.text) %></p></li><% }) %></ol>
+  </div>
+</section>
+<% } else if (s.key === 'vision') { %>
+<section class="section bg-sky" aria-labelledby="h-vision">
+  <div class="wrap" style="display:flex;flex-direction:column;gap:20px;max-width:980px">
+    <span class="kicker" style="align-self:flex-start"><%= tr(f.kicker) %></span>
+    <h2 class="h-lg" id="h-vision"><%= tr(f.title) %></h2>
+    <p class="lead" style="max-width:none"><%= tr(f.text) %></p>
+  </div>
+</section>
+<% } else if (s.key === 'mission') { %>
+<section class="section" aria-labelledby="h-mission">
+  <div class="wrap">
+    <div class="head"><div><span class="kicker" style="align-self:flex-start"><%= tr(f.kicker) %></span><h2 class="h-lg" id="h-mission"><%= tr(f.title) %></h2></div></div>
+    <div class="grid grid-3">
+      <% f.items.forEach((it, i) => { %><div class="card sh-<%= ['yellow','orange','sky'][i % 3] %>"><span class="num"><%= i + 1 %></span><h3><%= tr(it.title) %></h3><p><%= tr(it.text) %></p></div><% }) %>
+    </div>
+  </div>
+</section>
+<% } else if (s.key === 'philosophy') { %>
+<section class="section bg-yellow" aria-labelledby="h-philo">
+  <div class="wrap">
+    <h2 class="h-lg" id="h-philo" style="max-width:900px"><%= tr(f.title) %></h2>
+    <ul class="philo"><% f.items.forEach(it => { %><li><%= tr(it.text) %></li><% }) %></ul>
+  </div>
+</section>
+<% } else if (s.key === 'values') { %>
+<section class="section bg-navy" aria-labelledby="h-values">
+  <div class="wrap">
+    <div class="head"><div><span class="kicker" style="align-self:flex-start"><%= tr(f.kicker) %></span><h2 class="h-lg" id="h-values"><%= tr(f.title) %></h2></div></div>
+    <div class="grid grid-3" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr))">
+      <% f.items.forEach((it, i) => { const col = ['#7CC8F0','#FFCB3D','#F5892A'][i % 3]; %>
+      <div class="project"><div class="tile" style="height:100%">
+        <svg class="tile-arch" viewBox="0 0 52 52" aria-hidden="true"><path d="M8 48V28a18 18 0 0 1 36 0v20" fill="none" stroke="<%= col %>" stroke-width="6" stroke-linecap="round"/></svg>
+        <h3><%= tr(it.title) %></h3><p><%= tr(it.text) %></p>
+      </div></div>
+      <% }) %>
+    </div>
+  </div>
+</section>
+<% } else if (s.key === 'manifesto') { %>
+<section class="section bg-white manifesto">
+  <div class="wrap">
+    <svg viewBox="0 0 52 52" width="72" height="72" aria-hidden="true" style="margin:0 auto 20px"><path d="M5 48V26a21 21 0 0 1 42 0v22" fill="none" stroke="#7CC8F0" stroke-width="6" stroke-linecap="round"/><path d="M15 48V26a11 11 0 0 1 22 0v22" fill="none" stroke="#F5892A" stroke-width="6" stroke-linecap="round"/><circle cx="26" cy="38" r="5" fill="#FFCB3D"/></svg>
+    <blockquote>« <%= tr(f.quote) %> »</blockquote>
+    <p class="sign" style="color:var(--orange)"><%= tr(settings.signature) %></p>
+  </div>
+</section>
+<% } else if (s.key === 'extra') { %><%- include('partials/components', { c: 'extra', fields: f }) %><% } %>
+<% }) %>
+<%- include('partials/foot') %>

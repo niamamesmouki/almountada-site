@@ -1,0 +1,45 @@
+<%#
+  Composants réutilisables, appelés via include('partials/components', { c: 'nom', ... }).
+%>
+<% if (c === 'arches') { %>
+<svg class="deco" viewBox="0 0 360 300" aria-hidden="true"><path d="M20 300V180a160 160 0 0 1 320 0v120" fill="none" stroke="<%= locals.c1 || '#7CC8F0' %>" stroke-width="30"/><path d="M90 300V180a90 90 0 0 1 180 0v120" fill="none" stroke="<%= locals.c2 || '#F5892A' %>" stroke-width="30"/><% if (!locals.nodot) { %><circle cx="180" cy="245" r="24" fill="#FFCB3D"/><% } %></svg>
+<% } else if (c === 'post') { const d = p.data; %>
+<a class="post-card" href="/<%= lang %>/actualites/<%= p.slug %>">
+  <div class="cover"><img src="<%= p.cover || '/img/og-default.png' %>" alt="" loading="lazy"></div>
+  <div class="meta"><span class="pill pill--<%= {general:'yellow','maternelle-primaire':'yellow',college:'orange',lycee:'sky'}[p.category] || 'yellow' %>"><%= catLabel(p.category) %></span><span><%= date(p.published_at) %></span></div>
+  <h3><%= tr(d.title) %></h3>
+  <% if (tr(d.excerpt)) { %><p><%= tr(d.excerpt) %></p><% } %>
+</a>
+<% } else if (c === 'ticket') { const d = e.data; const col = {general:'yellow','maternelle-primaire':'yellow',college:'orange',lycee:'sky'}[e.category] || 'yellow'; %>
+<a class="ticket" href="/<%= lang %>/agenda/<%= e.slug %>">
+  <div class="when bg-c-<%= col %>"><b><%= day(e.start_date) %></b><span><%= month(e.start_date) %></span></div>
+  <div class="what">
+    <span class="pill pill--<%= col %>"><%= catLabel(e.category) %></span>
+    <h3><%= tr(d.title) %></h3>
+    <small><%= date(e.start_date) %><%= e.start_time ? ' · ' + e.start_time : '' %><%= tr(d.location) ? ' · ' + tr(d.location) : '' %></small>
+  </div>
+</a>
+<% } else if (c === 'pagehead') { %>
+<section class="page-head <%= locals.bg || 'bg-sky' %>">
+  <%- include('components', { c: 'arches', c1: '#FFF8EC', c2: '#F5892A' }) %>
+  <div class="wrap">
+    <nav class="crumbs" aria-label="Fil d’Ariane"><a href="/<%= lang %>"><%= tr(nav.home) %></a><span aria-hidden="true">/</span><span><%= locals.crumb || title %></span></nav>
+    <% if (locals.kicker) { %><span class="kicker" style="align-self:flex-start"><%= kicker %></span><% } %>
+    <h1 class="h-xl"><%= title %></h1>
+    <% if (locals.text) { %><p class="lead"><%= text %></p><% } %>
+  </div>
+</section>
+<% } else if (c === 'extra') { %>
+<% (fields.blocks || []).forEach(b => { const hasMedia = (b.image && b.image.src) || (b.video && b.video.url); %>
+<section class="section <%= {cream:'bg-cream',sky:'bg-sky-soft',navy:'bg-navy',yellow:'bg-yellow'}[b.style] || 'bg-cream' %>">
+  <div class="wrap block <%= hasMedia ? '' : 'block--solo' %>">
+    <div style="display:flex;flex-direction:column;gap:20px">
+      <% if (tr(b.title)) { %><h2 class="h-lg"><%= tr(b.title) %></h2><% } %>
+      <% if (tr(b.body)) { %><div class="prose"><%- tr(b.body) %></div><% } %>
+      <% if (tr(b.button_label) && b.button_link) { %><a class="btn <%= b.style === 'navy' ? 'btn--yellow' : 'btn--navy' %>" style="align-self:flex-start" href="<%= href(b.button_link) %>"><%= tr(b.button_label) %></a><% } %>
+    </div>
+    <% if (hasMedia) { %><div class="media"><% if (b.video && b.video.url) { %><%- videoEmbed(b.video.url, tr(b.title)) %><% } else { %><img src="<%= b.image.src %>" alt="<%= tr(b.image.alt) %>" loading="lazy"><% } %></div><% } %>
+  </div>
+</section>
+<% }) %>
+<% } %>

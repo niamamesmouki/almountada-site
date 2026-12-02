@@ -1,0 +1,61 @@
+<%- include('partials/head') %>
+<% const H = content.sections.header.fields, S = content.sections.steps.fields, F = content.sections.form.fields; %>
+<%- include('partials/components', { c: 'pagehead', kicker: tr(H.kicker), title: tr(H.title), text: tr(H.text), crumb: tr(content.menu), bg: 'bg-yellow' }) %>
+<section class="section" id="formulaire">
+  <div class="wrap form-wrap">
+    <div>
+      <% if (ok) { %>
+        <div class="alert alert--ok" role="status" style="font-size:20px"><%= tr(F.success) %></div>
+      <% } else { %>
+      <% if (Object.keys(errors).length) { %><div class="alert alert--err" role="alert" style="margin-bottom:20px"><%= ui.formErrors %></div><% } %>
+      <form class="form" method="post" action="/<%= lang %>/pre-inscription#formulaire" novalidate>
+        <input type="hidden" name="_csrf" value="<%= csrf %>">
+        <div class="hp" aria-hidden="true"><label>Site web <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+        <div class="field full <%= errors.full_name ? 'invalid' : '' %>">
+          <label for="full_name"><%= ui.formName %> *</label>
+          <input id="full_name" name="full_name" autocomplete="name" required value="<%= values.full_name || '' %>" <%- errors.full_name ? 'aria-invalid="true" aria-describedby="e-name"' : '' %>>
+          <% if (errors.full_name) { %><span class="err" id="e-name"><%= errors.full_name %></span><% } %>
+        </div>
+        <div class="field <%= errors.email ? 'invalid' : '' %>">
+          <label for="email"><%= ui.formEmail %> *</label>
+          <input id="email" name="email" type="email" autocomplete="email" dir="ltr" required value="<%= values.email || '' %>" <%- errors.email ? 'aria-invalid="true" aria-describedby="e-email"' : '' %>>
+          <% if (errors.email) { %><span class="err" id="e-email"><%= errors.email %></span><% } %>
+        </div>
+        <div class="field <%= errors.phone ? 'invalid' : '' %>">
+          <label for="phone"><%= ui.formPhone %> *</label>
+          <input id="phone" name="phone" type="tel" autocomplete="tel" dir="ltr" required placeholder="06 00 00 00 00" value="<%= values.phone || '' %>" <%- errors.phone ? 'aria-invalid="true" aria-describedby="e-phone"' : '' %>>
+          <% if (errors.phone) { %><span class="err" id="e-phone"><%= errors.phone %></span><% } %>
+        </div>
+        <div class="field <%= errors.child_age ? 'invalid' : '' %>">
+          <label for="child_age"><%= ui.formAge %> *</label>
+          <input id="child_age" name="child_age" type="number" min="2" max="20" inputmode="numeric" required value="<%= Number.isInteger(values.child_age) ? values.child_age : '' %>" <%- errors.child_age ? 'aria-invalid="true" aria-describedby="e-age"' : '' %>>
+          <% if (errors.child_age) { %><span class="err" id="e-age"><%= errors.child_age %></span><% } %>
+        </div>
+        <div class="field <%= errors.level ? 'invalid' : '' %>">
+          <label for="level"><%= ui.formLevel %> *</label>
+          <select id="level" name="level" required <%- errors.level ? 'aria-invalid="true" aria-describedby="e-level"' : '' %>>
+            <option value=""><%= ui.formChoose %></option>
+            <% levels.forEach(g => { %><optgroup label="<%= tr(g.group) %>"><% g.items.forEach(([v, fr, ar]) => { %><option value="<%= v %>" <%= values.level === v ? 'selected' : '' %>><%= lang === 'ar' ? ar : fr %></option><% }) %></optgroup><% }) %>
+          </select>
+          <% if (errors.level) { %><span class="err" id="e-level"><%= errors.level %></span><% } %>
+        </div>
+        <div class="field full">
+          <label for="message"><%= ui.formMessage %></label>
+          <textarea id="message" name="message" rows="4"><%= values.message || '' %></textarea>
+        </div>
+        <div class="field full <%= errors.consent ? 'invalid' : '' %>">
+          <label class="check"><input type="checkbox" name="consent" required <%= values.consent ? 'checked' : '' %>><span><%= tr(F.consent) %></span></label>
+          <% if (errors.consent) { %><span class="err"><%= errors.consent %></span><% } %>
+        </div>
+        <div class="full"><button class="btn btn--orange" type="submit" style="width:100%;font-size:19px"><%= tr(F.button) %></button></div>
+      </form>
+      <% } %>
+    </div>
+    <aside class="card sh-sky">
+      <h2 class="h-md"><%= tr(S.title) %></h2>
+      <ol class="steps"><% S.items.forEach((it, i) => { %><li><span class="num"><%= i + 1 %></span><div><h3 style="font-size:20px"><%= tr(it.title) %></h3><p><%= tr(it.text) %></p></div></li><% }) %></ol>
+    </aside>
+  </div>
+</section>
+<% if (content.sections.extra) { %><% } %>
+<%- include('partials/foot') %>

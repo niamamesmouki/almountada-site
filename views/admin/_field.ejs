@@ -1,0 +1,64 @@
+<%
+  // Champ de formulaire généré à partir du schéma. Paramètres : f (définition), name (préfixe du nom), value (valeur actuelle).
+  const v = (value === undefined || value === null) ? f.default : value;
+  const bi = (x) => (x && typeof x === 'object' ? x : { fr: '', ar: '' });
+  const uid = 'f' + Math.random().toString(36).slice(2, 9);
+%>
+<div class="fld fld--<%= f.type %>">
+<% if (f.type === 'text' || f.type === 'textarea') { const b = bi(v); %>
+  <div class="fld-label"><%= f.label %></div>
+  <div class="bilingual">
+    <label><span class="tag">FR</span><% if (f.type === 'text') { %><input type="text" name="<%= name %>[fr]" value="<%= b.fr %>"><% } else { %><textarea name="<%= name %>[fr]" rows="3"><%= b.fr %></textarea><% } %></label>
+    <label><span class="tag">AR</span><% if (f.type === 'text') { %><input type="text" dir="auto" lang="ar" class="ar" name="<%= name %>[ar]" value="<%= b.ar %>"><% } else { %><textarea dir="auto" lang="ar" class="ar" name="<%= name %>[ar]" rows="3"><%= b.ar %></textarea><% } %></label>
+  </div>
+<% } else if (f.type === 'richtext') { const b = bi(v); %>
+  <div class="fld-label"><%= f.label %></div>
+  <div class="bilingual bilingual--rich">
+    <div><span class="tag">FR</span><textarea class="rte-src" name="<%= name %>[fr]" hidden><%= b.fr %></textarea><div class="rte" data-dir="ltr"></div></div>
+    <div><span class="tag">AR</span><textarea class="rte-src" name="<%= name %>[ar]" hidden><%= b.ar %></textarea><div class="rte" data-dir="rtl"></div></div>
+  </div>
+<% } else if (f.type === 'image') { const src = (v && v.src) || ''; const alt = bi(v && v.alt); %>
+  <div class="fld-label"><%= f.label %></div>
+  <div class="media-field">
+    <div class="thumb"><% if (src) { %><img src="<%= src %>" alt=""><% } else { %><span>Aucune image</span><% } %></div>
+    <div class="media-inputs">
+      <label>Choisir dans la médiathèque ou coller un lien
+        <input type="text" class="src-input" name="<%= name %>[src]" value="<%= src %>" list="media-images" placeholder="/uploads/…"></label>
+      <label class="file">Ou téléverser une nouvelle image <input type="file" name="file::<%= name %>[src]" accept="image/jpeg,image/png,image/webp,image/gif,image/svg+xml"></label>
+      <div class="bilingual"><label><span class="tag">Texte alt. FR</span><input type="text" name="<%= name %>[alt][fr]" value="<%= alt.fr %>"></label><label><span class="tag">Texte alt. AR</span><input type="text" dir="auto" class="ar" name="<%= name %>[alt][ar]" value="<%= alt.ar %>"></label></div>
+      <button type="button" class="btn-link clear-media">Retirer l’image</button>
+    </div>
+  </div>
+<% } else if (f.type === 'video') { const url = (v && v.url) || ''; %>
+  <div class="fld-label"><%= f.label %></div>
+  <div class="media-inputs">
+    <label>Lien YouTube / Vimeo, ou fichier de la médiathèque<input type="text" class="src-input" name="<%= name %>[url]" value="<%= url %>" list="media-videos" placeholder="https://www.youtube.com/watch?v=…"></label>
+    <label class="file">Ou téléverser une vidéo MP4 <input type="file" name="file::<%= name %>[url]" accept="video/mp4,video/webm"></label>
+  </div>
+<% } else if (f.type === 'link') { %>
+  <label><span class="fld-label"><%= f.label %></span><input type="text" name="<%= name %>" value="<%= v || '' %>" placeholder="/pre-inscription ou https://…"></label>
+  <small class="hint">Lien interne : commencez par « / » (ex. /contact) — la langue est ajoutée automatiquement.</small>
+<% } else if (f.type === 'number') { %>
+  <label><span class="fld-label"><%= f.label %></span><input type="number" min="0" max="50" name="<%= name %>" value="<%= v %>" style="max-width:140px"></label>
+<% } else if (f.type === 'select') { %>
+  <label><span class="fld-label"><%= f.label %></span>
+    <select name="<%= name %>"><% f.options.forEach(o => { %><option value="<%= o.value %>" <%= String(v) === o.value ? 'selected' : '' %>><%= o.label %></option><% }) %></select></label>
+<% } else if (f.type === 'list') { const items = Array.isArray(v) ? v : []; %>
+  <div class="fld-label"><%= f.label %></div>
+  <div class="list" data-prefix="<%= name %>">
+    <% items.forEach((item, i) => { %>
+    <div class="list-item">
+      <div class="list-bar"><strong>Élément <span class="idx"><%= i + 1 %></span></strong><span><button type="button" class="mini up" title="Monter">↑</button><button type="button" class="mini down" title="Descendre">↓</button><button type="button" class="mini danger remove" title="Supprimer">Supprimer</button></span></div>
+      <% f.fields.forEach(sub => { %><%- include('_field', { f: sub, name: name + '[' + i + '][' + sub.key + ']', value: item[sub.key] }) %><% }) %>
+    </div>
+    <% }) %>
+    <template>
+      <div class="list-item">
+        <div class="list-bar"><strong>Nouvel élément</strong><span><button type="button" class="mini up">↑</button><button type="button" class="mini down">↓</button><button type="button" class="mini danger remove">Supprimer</button></span></div>
+        <% f.fields.forEach(sub => { %><%- include('_field', { f: sub, name: name + '[__I__][' + sub.key + ']', value: sub.type === 'list' ? [] : undefined }) %><% }) %>
+      </div>
+    </template>
+    <button type="button" class="btn btn-ghost add-item">+ Ajouter un élément</button>
+  </div>
+<% } %>
+</div>

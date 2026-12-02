@@ -1,0 +1,13 @@
+<%- include('partials/head') %>
+<% const d = custom.data; %>
+<%- include('partials/components', { c: 'pagehead', title: tr(d.title), text: tr(d.intro), crumb: tr(d.title) }) %>
+<article class="section">
+  <div class="wrap">
+    <div class="article">
+      <% if (custom.cover) { %><div class="cover"><img src="<%= custom.cover %>" alt=""></div><% } %>
+      <% if (d.video && d.video.url) { %><div style="margin-bottom:32px"><%- videoEmbed(d.video.url, tr(d.title)) %></div><% } %>
+      <div class="prose"><%- tr(d.body) %></div>
+    </div>
+  </div>
+</article>
+<%- include('partials/foot') %>

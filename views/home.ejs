@@ -1,0 +1,103 @@
+<%- include('partials/head') %>
+<% sections.forEach(s => { const f = s.fields; %>
+<% if (s.key === 'hero') { %>
+<section class="hero">
+  <div class="wrap">
+    <div class="hero-text">
+      <span class="kicker" style="align-self:flex-start"><%= tr(f.badge) %></span>
+      <h1 class="h-xl"><%- hl(tr(f.title), tr(f.highlight)) %></h1>
+      <p class="lead"><%= tr(f.subtitle) %></p>
+      <div class="hero-actions">
+        <% if (tr(f.btn1_label)) { %><a class="btn btn--orange" href="<%= href(f.btn1_link) %>"><%= tr(f.btn1_label) %></a><% } %>
+        <% if (tr(f.btn2_label)) { %><a class="btn btn--ghost" href="<%= href(f.btn2_link) %>"><%= tr(f.btn2_label) %></a><% } %>
+      </div>
+    </div>
+    <div class="hero-arches" aria-hidden="<%= (f.image1.src || f.image2.src || f.image3.src) ? 'false' : 'true' %>">
+      <div class="sun"></div>
+      <% [['image1','arch--1'],['image2','arch--2'],['image3','arch--3']].forEach(([k, cls]) => { %>
+      <div class="arch <%= cls %>"><% if (f[k].src) { %><img src="<%= f[k].src %>" alt="<%= tr(f[k].alt) %>"><% } %></div>
+      <% }) %>
+    </div>
+  </div>
+</section>
+<% } else if (s.key === 'conviction') { %>
+<section class="section section--tight bg-white conviction">
+  <div class="wrap">
+    <blockquote>« <%= tr(f.quote) %> »</blockquote>
+    <p><%= tr(f.caption) %></p>
+  </div>
+</section>
+<% } else if (s.key === 'events') { %>
+<section class="section bg-sky-soft rounded-top" aria-labelledby="h-events">
+  <div class="wrap">
+    <div class="head">
+      <div><span class="kicker" style="align-self:flex-start"><%= tr(f.kicker) %></span><h2 class="h-lg" id="h-events"><%= tr(f.title) %></h2></div>
+      <a class="link-arrow" href="/<%= lang %>/agenda"><%= tr(f.link_label) %> <span class="arrow">→</span></a>
+    </div>
+    <% if (events.length) { %>
+    <div class="grid grid-3"><% events.forEach(e => { %><%- include('partials/components', { c: 'ticket', e }) %><% }) %></div>
+    <% } else { %><p class="empty"><%= tr(f.empty) %></p><% } %>
+  </div>
+</section>
+<% } else if (s.key === 'cycles') { %>
+<section class="section" aria-labelledby="h-cycles">
+  <div class="wrap">
+    <div class="head head--center"><div><span class="kicker"><%= tr(f.kicker) %></span><h2 class="h-lg" id="h-cycles"><%= tr(f.title) %></h2><p class="lead"><%= tr(f.subtitle) %></p></div></div>
+    <div class="grid grid-3">
+      <% f.items.forEach(it => { %>
+      <a class="card cycle-card sh-<%= it.color %>" href="<%= href(it.link) %>">
+        <div class="cover"><% if (it.image.src) { %><img src="<%= it.image.src %>" alt="<%= tr(it.image.alt) %>" loading="lazy"><% } %></div>
+        <span class="pill pill--<%= it.color %>"><%= tr(it.levels) %></span>
+        <h3><%= tr(it.name) %></h3>
+        <p><%= tr(it.text) %></p>
+        <span class="link-arrow" style="align-self:flex-start"><%= ui.readMore %> <span class="arrow">→</span></span>
+      </a>
+      <% }) %>
+    </div>
+  </div>
+</section>
+<% } else if (s.key === 'project') { %>
+<section class="section bg-navy project" aria-labelledby="h-project">
+  <div class="wrap">
+    <div class="project-text">
+      <span class="kicker" style="align-self:flex-start"><%= tr(f.kicker) %></span>
+      <h2 class="h-lg" id="h-project"><%= tr(f.title) %></h2>
+      <p class="lead" style="color:#D3E3F1"><%= tr(f.text) %></p>
+      <% if (tr(f.button_label)) { %><a class="btn btn--yellow" style="align-self:flex-start" href="<%= href(f.button_link) %>"><%= tr(f.button_label) %></a><% } %>
+    </div>
+    <div class="grid grid-2" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr))">
+      <% f.items.forEach((it, i) => { const col = ['#7CC8F0','#FFCB3D','#F5892A','#7CC8F0'][i % 4]; %>
+      <div class="tile">
+        <svg class="tile-arch" viewBox="0 0 52 52" aria-hidden="true"><path d="M8 48V28a18 18 0 0 1 36 0v20" fill="none" stroke="<%= col %>" stroke-width="6" stroke-linecap="round"/></svg>
+        <h3><%= tr(it.title) %></h3><p><%= tr(it.text) %></p>
+      </div>
+      <% }) %>
+    </div>
+  </div>
+</section>
+<% } else if (s.key === 'news') { %>
+<section class="section" aria-labelledby="h-news">
+  <div class="wrap">
+    <div class="head">
+      <div><span class="kicker" style="align-self:flex-start"><%= tr(f.kicker) %></span><h2 class="h-lg" id="h-news"><%= tr(f.title) %></h2></div>
+      <a class="link-arrow" href="/<%= lang %>/actualites"><%= tr(f.link_label) %> <span class="arrow">→</span></a>
+    </div>
+    <% if (posts.length) { %><div class="grid grid-3"><% posts.forEach(p => { %><%- include('partials/components', { c: 'post', p }) %><% }) %></div>
+    <% } else { %><p class="empty"><%= ui.noPosts %></p><% } %>
+  </div>
+</section>
+<% } else if (s.key === 'video' && f.video.url) { %>
+<section class="section bg-white"><div class="wrap" style="max-width:980px;display:flex;flex-direction:column;gap:28px"><h2 class="h-lg" style="text-align:center"><%= tr(f.title) %></h2><%- videoEmbed(f.video.url, tr(f.title)) %></div></section>
+<% } else if (s.key === 'cta') { %>
+<section class="section section--tight">
+  <div class="wrap">
+    <div class="cta">
+      <%- include('partials/components', { c: 'arches', c1: '#FFCB3D', c2: 'rgba(255,255,255,.5)', nodot: true }) %>
+      <div class="cta-text"><h2 class="h-lg"><%= tr(f.title) %></h2><p class="lead"><%= tr(f.text) %></p></div>
+      <a class="btn btn--navy" href="/<%= lang %>/pre-inscription"><%= tr(f.button_label) %></a>
+    </div>
+  </div>
+</section>
+<% } else if (s.key === 'extra') { %><%- include('partials/components', { c: 'extra', fields: f }) %><% } %>
+<% }) %>
+<%- include('partials/foot') %>

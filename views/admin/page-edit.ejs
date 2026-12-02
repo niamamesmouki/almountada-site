@@ -1,0 +1,41 @@
+<%- include('_top', { title: page.label }) %>
+<form method="post" action="/admin/pages/<%= page.key %>" enctype="multipart/form-data" class="editor">
+  <input type="hidden" name="_csrf" value="<%= csrf %>">
+  <header class="page-top sticky">
+    <div><a class="muted" href="/admin/pages">← Pages</a><h1><%= page.label %></h1></div>
+    <div class="actions">
+      <a class="btn btn-ghost" href="/fr/<%= page.path %>" target="_blank" rel="noopener">Voir FR ↗</a>
+      <a class="btn btn-ghost" href="/ar/<%= page.path %>" target="_blank" rel="noopener">Voir AR ↗</a>
+      <button class="btn btn-primary" type="submit">Enregistrer</button>
+    </div>
+  </header>
+
+  <details class="panel" open>
+    <summary><h2>Référencement (SEO) et menu</h2></summary>
+    <div class="fld"><div class="fld-label">Libellé dans le menu</div><div class="bilingual">
+      <label><span class="tag">FR</span><input type="text" name="menu[fr]" value="<%= content.menu.fr %>"></label>
+      <label><span class="tag">AR</span><input type="text" dir="auto" class="ar" name="menu[ar]" value="<%= content.menu.ar %>"></label></div></div>
+    <div class="fld"><div class="fld-label">Méta-titre <small class="hint">(≈ 60 caractères, affiché dans Google et l’onglet du navigateur)</small></div><div class="bilingual">
+      <label><span class="tag">FR</span><input type="text" class="count" data-max="60" name="seo[title][fr]" value="<%= content.seo.title.fr %>"></label>
+      <label><span class="tag">AR</span><input type="text" class="count" data-max="60" dir="auto" class="ar" name="seo[title][ar]" value="<%= content.seo.title.ar %>"></label></div></div>
+    <div class="fld"><div class="fld-label">Méta-description <small class="hint">(≈ 155 caractères)</small></div><div class="bilingual">
+      <label><span class="tag">FR</span><textarea class="count" data-max="155" rows="3" name="seo[description][fr]"><%= content.seo.description.fr %></textarea></label>
+      <label><span class="tag">AR</span><textarea class="count" data-max="155" rows="3" dir="auto" class="ar" name="seo[description][ar]"><%= content.seo.description.ar %></textarea></label></div></div>
+    <%- include('_field', { f: { type: 'image', key: 'image', label: 'Image de partage (réseaux sociaux, 1200×630)' }, name: 'seo[image]', value: { src: content.seo.image } }) %>
+  </details>
+
+  <% page.sections.forEach((s, i) => { const c = content.sections[s.key]; %>
+  <details class="panel section" <%= i < 2 ? 'open' : '' %>>
+    <summary>
+      <h2><%= s.label %></h2>
+      <span class="sec-meta" onclick="event.stopPropagation()">
+        <label class="switch"><input type="checkbox" name="s[<%= s.key %>][visible]" <%= c.visible ? 'checked' : '' %>> Visible</label>
+        <label>Ordre <input type="number" min="1" max="50" name="s[<%= s.key %>][order]" value="<%= c.order %>" class="order"></label>
+      </span>
+    </summary>
+    <% s.fields.forEach(f => { %><%- include('_field', { f, name: 's[' + s.key + '][f][' + f.key + ']', value: c.fields[f.key] }) %><% }) %>
+  </details>
+  <% }) %>
+  <div class="form-foot"><button class="btn btn-primary" type="submit">Enregistrer la page</button></div>
+</form>
+<%- include('_bottom') %>

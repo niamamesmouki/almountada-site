@@ -1,0 +1,19 @@
+<%- include('_top', { title: K.label }) %>
+<header class="page-top"><h1><%= K.label %></h1><a class="btn btn-primary" href="/admin/<%= kind %>/new">+ Ajouter <%= K.single === 'événement' ? 'un' : K.single === 'page' ? 'une' : 'un' %> <%= K.single %></a></header>
+<% const pub = kind === 'posts' ? 'actualites' : kind === 'events' ? 'agenda' : 'p'; const catL = v => { const c = categories.find(x => x.value === v); return c ? c.label.fr : ''; }; %>
+<% if (!rows.length) { %><div class="panel"><p class="muted">Aucun élément pour le moment.</p></div><% } else { %>
+<div class="panel"><table class="table">
+  <thead><tr><th>Titre</th><% if (kind !== 'custom') { %><th>Catégorie</th><% } %><th><%= kind === 'events' ? 'Date' : kind === 'posts' ? 'Publication' : 'Menu' %></th><th>Statut</th><th></th></tr></thead>
+  <tbody>
+  <% rows.forEach(r => { const d = r.data || {}; const t = d.title || {}; %>
+    <tr>
+      <td><a href="/admin/<%= kind %>/<%= r.id %>"><strong><%= t.fr || t.ar || '(sans titre)' %></strong></a><% if (t.ar) { %><div class="muted" dir="rtl"><%= t.ar %></div><% } %></td>
+      <% if (kind !== 'custom') { %><td><%= catL(r.category) %></td><% } %>
+      <td><%= kind === 'events' ? r.start_date.split('-').reverse().join('/') + (r.end_date ? ' → ' + r.end_date.split('-').reverse().join('/') : '') : kind === 'posts' ? (r.published_at || '').split('-').reverse().join('/') : (r.in_menu ? 'Oui (' + r.menu_order + ')' : 'Non') %></td>
+      <td><span class="pill pill--<%= r.status %>"><%= r.status === 'published' ? 'Publié' : 'Brouillon' %></span></td>
+      <td class="row-actions"><a href="/admin/<%= kind %>/<%= r.id %>">Modifier</a><% if (r.status === 'published') { %> · <a href="/fr/<%= pub %>/<%= r.slug %>" target="_blank" rel="noopener">Voir ↗</a><% } %></td>
+    </tr>
+  <% }) %>
+  </tbody>
+</table></div><% } %>
+<%- include('_bottom') %>

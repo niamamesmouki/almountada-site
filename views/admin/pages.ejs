@@ -1,0 +1,12 @@
+<%- include('_top', { title: 'Pages du site' }) %>
+<header class="page-top"><h1>Pages du site</h1></header>
+<p class="lead">Chaque page est découpée en sections. Vous pouvez modifier les textes (FR et AR), les images, les vidéos, les liens, l’ordre et la visibilité de chaque section, ainsi que le méta-titre et la méta-description.</p>
+<div class="cards">
+<% pages.forEach(p => { %>
+  <a class="card-link" href="/admin/pages/<%= p.key %>">
+    <strong><%= p.label %></strong>
+    <span class="muted">/fr/<%= p.path %> · <%= p.sections.length %> section(s)</span>
+  </a>
+<% }) %>
+</div>
+<%- include('_bottom') %>
