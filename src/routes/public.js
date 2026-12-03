@@ -202,7 +202,8 @@ router.get('/:lang/p/:slug', common, (req, res, next) => {
 });
 
 // ───────── 404 ─────────
-router.use('/:lang', common, (req, res) => {
+router.use('/:lang', common, (req, res, next) => {
+  if (!res.locals.ui) return next();
   res.status(404).render('404', { seo: { title: res.locals.ui.notFound, description: '', image: '/img/og-default.png', type: 'website' } });
 });
 router.use((req, res) => res.redirect(302, '/fr'));
